@@ -1,0 +1,202 @@
+STRADA
+Created by Beck Hanson
+
+PLAY OFFLINE
+Open Play.html in a WebGL 2 browser. On Windows, Play in Chrome.cmd opens
+the copy beside it. Use Set username at the top of the home screen to add a
+name above your car. Select it again to edit it. You can use 2-14 characters.
+Use letters and numbers, with spaces, hyphens or underscores after the first.
+
+Garage > All cars lets you choose any of the 11 cars. The photo collection
+includes a Bentley Continental GT3, white and gunmetal Shelby GT500s, pink
+Volkswagen Beetle, Chevrolet Corvette C8 and C1, and the No. 3 Lotus Exige S.
+These are hand-built game models with race tunes and fictional performance.
+
+Race Now launches a sprint. Custom Race offers eight Grand Prix circuits and
+eight Classic Streets courses, each in both directions. Select World Tour
+to see Tokyo, Valais, Marseille and Utah. A street sprint runs 78% of a lap.
+Circuit races last two laps. Practice in Free Drive. Each career has six
+chapters of four events. The two careers open and advance independently.
+Garage > Upgrades has 15 tiers each for the engine, tires and ERS battery.
+Old saves automatically get back all credits spent on suspension.
+Street, Sport and Expert fields have three, four and five opponents in a
+sprint or circuit. They fit parts, use ERS and choose lines around traffic.
+
+Use W or Up to accelerate, S or Down to brake, and A/D or Left/Right to steer.
+You can steer and brake together. Use Shift to deploy stored ERS.
+In Nitro mode, steer and tap Space to drift. Straighten, countersteer or
+tap Space again to catch it. Press Shift to exit into a burst. Hold Space
+through linked corners to transfer the slide. Hold W as you straighten out
+to take the earned boost. For hold-only drifting, select Manual in Settings.
+A clean slide of at least 9 metres earns extra charge. A wall hit or a
+heavy impact loses the bonus. The drift meter shows the slip angle.
+N switches the full course map to nearby traffic and back. Numbers show
+race positions, and colors follow each driver. Settings > Display controls
+driver names. Use the Full race display to see the minimap.
+Green means accelerate, amber means lift and red means brake. The target is
+the apex speed. Braking boards are in metres. Speeds default to MPH.
+C switches camera. L toggles the line. Q changes quality. H cycles the HUD.
+F recovers a stuck car. R restarts a solo race. Esc pauses a solo race.
+The live race clock keeps running if you open the leave prompt.
+
+SAVES
+Progress belongs to the browser and address where you play. Use Settings >
+Save to export before changing browsers, filenames or addresses. Import that
+file at the new address to bring your garage and career with you. Keep your
+own backup. A new address may show an empty profile on first visit.
+Your local save does not include online identity keys or server results.
+
+ONLINE PLAY (PRIVATE SERVER)
+1. Extract the whole folder. Keep Server.cjs, Play.html and the src folder
+   together. The host needs Node.js with built-in SQLite. Tested with
+   Node.js 26.15. This folder includes the game and all server libraries.
+   No npm install.
+2. Windows users can double-click Start Multiplayer.cmd. To run it manually,
+   open a terminal in this folder and enter
+       node Server.cjs
+   With default settings only this computer can connect. Open the game at
+   http://127.0.0.1:8787/ in Chrome. Leave the terminal open while racing.
+   To stop the server, focus that terminal and press Ctrl+C.
+3. Open Multiplayer. Pick a 2-14 character driver name, then select Connect.
+   Save name alone adds your tag to offline driving. Multiplayer is the race
+   queue. To test two drivers on one PC, open the same address in two separate
+   browser profiles or browsers.
+4. Select the circuit and direction, then select Queue public. Drivers who
+   queue for the same route join one public queue. Two to six drivers start
+   the race automatically when the queue has two or more drivers. Select Leave
+   queue to stop waiting.
+5. Two to six drivers race one lap without contact. Everyone uses factory
+   parts. Drivers keep their car choice, color, wheels, finish and assists.
+   Vehicles sharing your position are hidden until there is separation.
+   Online results use host-simulated inputs. A retirement does not post a lap.
+   A long connection loss may retire you. Reconnect and start another lap.
+
+DEBUG PANEL AND TESTS
+Press F3 in the game, or add ?debug=1 to the address, to show a small
+panel. It shows FPS, frame time, physics time, render time, draw calls,
+ping, packet loss, prediction error and reconciliation count.
+Run npm test in this folder to run the automated tests. They start a test
+server with a fake clock. They cover the shared modules, a full online
+race, lag, jitter and packet loss, fixed 100 Hz physics and collisions.
+
+STANDINGS AND NAMES
+Records has two tabs. My Records lists your own best times on this device.
+Leaderboard includes every driver who connects to the server. Sign in on the
+Leaderboard tab with a driver name and race server to load it. Each route has
+its own rankings. Choose the circuit and route direction, or select Find me
+on multi-page boards. The online dot shows current drivers. Names without a
+time appear below drivers with times in alphabetical order. The solo Beetle
+kit is ineligible for online play and personal records. Remove it or choose
+another car. Verified online race finishes post to these boards. A faster
+verified finish replaces your previous best. A slower finish leaves your best
+intact.
+Keep using the same browser profile, site address and server to retain your
+name. Disconnect, edit your name and reconnect to rename your driver. Results
+stay with that driver. Clearing site data or using a fresh browser will lose
+your proof of ownership. No password reset or cross-device account sync.
+This server stores names, a private identifier digest and race results in
+race-data/leaderboard.sqlite. To back up results, stop the server and copy
+the whole race-data folder. Leave that folder out of any distributed game.
+No analytics or cloud publication are required.
+
+TWO OR MORE DEVICES ON A TRUSTED NETWORK
+The default launcher allows this computer only. To invite other devices on
+your trusted network, stop that server and run Start LAN.cmd on the host.
+You can also run node Server.cjs --lan. This explicitly listens on network
+interfaces. Guests open the printed local network URL in their browser.
+The host can keep its usual loopback address. Keep the same address each time.
+LAN traffic uses HTTP. Use only on a network you trust. No router changes
+are necessary. Do not expose this server directly to the internet.
+
+HOSTING LATER
+Run one persistent Node.js process. Clients should load the game from the
+same address that hosts the WebSocket service. The root path serves the game.
+/race uses WebSocket upgrades and /health returns the status. Set PORT for
+the port, MC_HOST for the bind address and MC_DATA_DIR for a local SQLite
+directory. Set DATABASE_URL to a Postgres connection string to keep scores in
+Postgres instead of a local file; the included package.json and Dockerfile
+install the pg library this needs. For a private HTTPS deployment, configure
+a reverse proxy to forward the Host header and upgrades on /race. Set
+MC_ORIGIN to the exact browser origin, such as https://race.example.com
+without a trailing slash. Use HTTPS and restrict access at the proxy if
+needed. This game does not provide public account recovery, moderation or a
+hosting service. Queues and records are shared only within a single host.
+
+PUBLIC HOSTING (RENDER AND NEON)
+You can put the game online for free with Render and Neon. Neither service
+asks for a card at any step. Render runs the game server and gives you a
+public HTTPS address. Neon stores the scores in an online Postgres database.
+Use Neon because Render's free server has no lasting disk and loses local
+files when it sleeps. Render sleeps after 15 minutes with no traffic from
+players, and the next visitor waits about one minute for it to wake. A free
+Render Postgres database is not used here because it expires after 30 days.
+
+1. Make a free GitHub account at github.com and create a new empty
+   repository. Add the files in this folder at the top level of the
+   repository, so render.yaml, Dockerfile and .dockerignore sit at the
+   repository root. Leave out race-data and node_modules; .gitignore lists
+   them. Hidden files are easy to miss in a browser upload. If you do not
+   use Git, also create .dockerignore with the same text as the copy here.
+2. Make a free Neon account at neon.tech. Create a project and copy its
+   connection string. It starts with postgresql:// and points at a host that
+   ends with .neon.tech. If the string has extra settings after ?, copy the
+   whole string. Keep it private; it is the database key.
+3. Make a free Render account at render.com and connect your GitHub account.
+   Select New > Blueprint and pick your repository. Render reads render.yaml
+   and creates one free Docker web service named strada. If Render
+   says that name is taken, change name in render.yaml to a unique name.
+4. When Render asks for the value of DATABASE_URL, paste the Neon connection
+   string. Do not set PORT or MC_HOST; Render sets PORT and the Dockerfile
+   sets MC_HOST=0.0.0.0. Finish the Blueprint and wait for the deploy to
+   complete. Render shows the public address, such as
+   https://strada.onrender.com.
+5. Open that address in a browser. The game uses the same address for play
+   and for the race server, so you do not need to enter a server address.
+   Anyone with the link can play, queue and post scores. Driver names are
+   not passwords, so anyone can use any unused name. A claimed name stays
+   with the browser profile that claimed it. The first visitor after 15
+   minutes with no traffic waits about one minute for Render to wake the
+   server. Scores stay in Neon when Render sleeps. Free Render services
+   include 750 instance hours a month and 5 GB of bandwidth. Free Neon
+   databases keep 1 GB of data and wake quickly.
+
+When DATABASE_URL is set, Server.cjs keeps names and laps in Postgres and
+does not create or read race-data/leaderboard.sqlite. If you also have
+scores in a local SQLite file, the online board starts empty. When
+DATABASE_URL is empty, the server uses the local SQLite file as before.
+Render builds the included Dockerfile, which runs npm ci --omit=dev before
+it starts the server. Local play offline and on a trusted network still
+needs no npm install.
+
+CHECK THE DEPLOY
+Open the public address, select Multiplayer, enter a driver name and select
+Connect. If Connect fails or Render reports a failed health check, open the
+Render dashboard, open your service and select Logs. If the log says
+Database setup failed, the DATABASE_URL value is wrong or incomplete. Edit
+DATABASE_URL to the full Neon connection string and save it to deploy
+again. The /health page returns 503 while the database is not reachable.
+
+Optional Docker commands, starting in this directory
+    docker build -t strada .
+    docker run --rm --name strada -p 127.0.0.1:8787:8787 -v midnight-data:/data strada
+This port mapping keeps the game on your computer. The named volume persists
+between restarts. To use an online database in Docker, add
+-e "DATABASE_URL=<your Neon connection string>" to the second command.
+Keep the quotes; Neon strings often contain the & symbol.
+Avoid mounting an empty folder over /app.
+
+TROUBLESHOOTING
+If port 8787 is already busy, close the previous host before starting another.
+If you already have Strada running, just visit its existing address.
+Use matching game and server versions. Open Play.html directly for offline
+races. For remote hosts open the server address in the browser instead.
+If a new name is taken, use the browser that registered it or pick another.
+If the Leaderboard tab asks you to connect, select Connect again or check the
+race server address. To test the queue alone, open a second browser profile
+and queue for the same circuit and direction.
+If 3D graphics fail to load, use a browser with WebGL 2 and hardware
+acceleration. Settings > Display controls weather, camera and graphics.
+
+The car shapes are custom interpretations. The four Grand Prix circuits
+and four original street courses have separate records. Credits and browser
+library licenses are available from the home screen. Server license notices are included in Server.cjs.
