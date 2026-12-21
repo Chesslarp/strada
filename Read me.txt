@@ -195,6 +195,44 @@ Render builds the included Dockerfile, which runs npm ci --omit=dev before
 it starts the server. Local play offline and on a trusted network still
 needs no npm install.
 
+SELL THE STRADA PASS
+The pass is a one-time purchase that unlocks looks only: Chrome, Carbon and
+Chameleon paint plus Gold and Crimson wheels. It never makes a car faster.
+Stripe takes the payment on its own page and pays you. The game never sees a
+card number. The pass stays hidden until both settings below are in place.
+1. Make an account at stripe.com. If you are under 18, a parent or guardian
+   has to be the account owner before Stripe can pay you.
+2. In Stripe, create a Payment Link for a one-time product named Strada Pass
+   and choose your price. Under After the payment, choose to redirect to your
+   website and enter this address, keeping the last part exactly:
+       https://strada-9rr8.onrender.com/?pass={CHECKOUT_SESSION_ID}
+3. In Stripe, open Developers > API keys and create a restricted key with
+   Read access to Checkout Sessions, Payment Links, PaymentIntents and
+   Charges, and no other access.
+4. In Render, open your service > Environment and add PASS_LINK (the Payment
+   Link address) and STRIPE_KEY (the restricted key). Never put the key in
+   GitHub or in a chat.
+Buyers get a pass code they can use on another device. A refund or dispute
+turns the pass off within about an hour. Anyone who is given a code can use
+it. Try the whole flow in Stripe's test mode first.
+Before you charge money, replace the real car names and badges (Bentley,
+Shelby, Bugatti, Corvette, Lotus, Volkswagen, Dodge SRT) or get permission.
+Using them in a paid product can bring a trademark complaint.
+
+BOTS IN MULTIPLAYER
+If one person waits in the public queue for 8 seconds, Nova, Dash and Rook
+join and the race starts. Their names end in (BOT). They post no times and
+are not counted on the players page. Set MC_BOTS=0 to turn them off.
+
+SHOW UP IN SEARCH
+The server provides /robots.txt, /sitemap.xml and a light /about page. To ask
+Google to list the site, open search.google.com/search-console, add the site
+address as a URL prefix property and choose HTML file verification. In Render
+add GOOGLE_VERIFY with the file name Google shows, such as
+google1234abcd.html. After it deploys, select Verify, then submit
+sitemap.xml under Sitemaps. If your address changes, change it in Play.html
+and src/about.html too.
+
 SEE WHO IS PLAYING
 Add /players to your site address, such as
 https://strada.onrender.com/players. It shows how many people have the game

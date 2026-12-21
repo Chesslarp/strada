@@ -1,0 +1,112 @@
+// Strada Pass checks, house bots, and the pages search engines read.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const path = require('node:path');
+const { GAME, PROTOCOL } = require('./helpers.cjs');
+const { startHost } = require('../Server.cjs');
+
+const LINK = 'https://buy.stripe.com/test_abc';
+async function host(options = {}) {
+  let now = 1e12;
+  const h = startHost({ html: path.join(GAME, 'Play.html'), storage: ':memory:', databaseUrl: '', port: 0, host: '127.0.0.1', origin: '', log: () => {}, clock: () => now, ...options });
+  await new Promise((r) => h.server.once('listening', r));
+  const port = h.server.address().port;
+  return { h, port, url: `http://127.0.0.1:${port}`, advance: (ms) => (now += ms) };
+}
+async function fakeStripe() {
+  const server = http.createServer((q, s) => {
+    const id = q.url.match(/sessions\/([^?]+)/)[1];
+    assert.equal(q.headers.authorization, 'Bearer rk_test');
+    s.statusCode = id.includes('down') ? 500 : id.includes('none') ? 404 : 200;
+    s.end(JSON.stringify({
+      payment_status: id.includes('unpaid') ? 'unpaid' : 'paid',
+      payment_link: { url: id.includes('other') ? 'https://buy.stripe.com/other' : LINK },
+      payment_intent: { latest_charge: { refunded: id.includes('refund'), disputed: false } },
+    }));
+  }).listen(0, '127.0.0.1');
+  await new Promise((r) => server.once('listening', r));
+  return { api: 'http://127.0.0.1:' + server.address().port, close: () => new Promise((r) => { server.closeAllConnections(); server.close(r); }) };
+}
+async function driver(port, login) {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/race`), seen = [];
+  ws.onmessage = (e) => seen.push(JSON.parse(e.data));
+  await new Promise((r) => (ws.onopen = r));
+  const send = (m) => ws.send(JSON.stringify(m));
+  const wait = async (t) => { for (let i = 0; i < 600; i++) { const m = seen.find((x) => x.t === t); if (m) return m; await new Promise((r) => setTimeout(r, 5)); } throw new Error('no ' + t); };
+  const setup = { car: 0, color: '#ffffff', wheels: 4, finish: 5, assist: 2, driftStyle: 0 };
+  send({ t: 'login', v: PROTOCOL, lanes: true, name: 'Ada', ...setup, ...login });
+  await wait('welcome');
+  return { ws, send, wait, setup };
+}
+
+test('only a paid, unrefunded purchase of this pass unlocks it', async () => {
+  const stripe = await fakeStripe();
+  const s = await host({ passLink: LINK, stripeKey: 'rk_test', stripeApi: stripe.api });
+  const check = async (code) => { const r = await fetch(s.url + '/pass', { method: 'POST', body: code }); return r.ok ? (await r.json()).ok : r.status; };
+  try {
+    assert.deepEqual(await (await fetch(s.url + '/pass')).json(), { on: true, url: LINK });
+    assert.equal(await check('cs_test_good00000001'), true);
+    for (const bad of ['cs_test_unpaid0000001', 'cs_test_other00000001', 'cs_test_refund0000001', 'cs_test_none000000001', '../../v1/customers', '']) assert.equal(await check(bad), false, bad);
+    assert.equal(await check('cs_test_down000000001'), 503, 'an outage is not a refusal');
+  } finally { await s.h.stop(); await stripe.close(); }
+});
+
+test('the pass is off until it is set up, and pass looks need it online', async () => {
+  const stripe = await fakeStripe();
+  const off = await host({ passLink: '', stripeKey: '' });
+  const on = await host({ passLink: LINK, stripeKey: 'rk_test', stripeApi: stripe.api });
+  try {
+    assert.deepEqual(await (await fetch(off.url + '/pass')).json(), { on: false, url: '' });
+    for (const [s, login, want] of [[off, {}, [0, 0]], [on, {}, [0, 0]], [on, { name: 'Bo', pass: 'cs_test_good00000001' }, [5, 4]]]) {
+      const d = await driver(s.port, login);
+      d.send({ t: 'queue', track: want[0] ? 1 : 0, reverse: false, ...d.setup });
+      const me = (await d.wait('room')).drivers.find((x) => x.id > 0);
+      assert.deepEqual([me.finish, me.wheels], want);
+      d.ws.close();
+    }
+  } finally { await off.h.stop(); await on.h.stop(); await stripe.close(); }
+});
+
+test('three labelled bots join a lone driver, finish, and post nothing', async () => {
+  const s = await host({ houseBots: true });
+  try {
+    const d = await driver(s.port, {});
+    d.send({ t: 'queue', track: 5, reverse: false, ...d.setup });
+    await d.wait('room');
+    s.h.pump();
+    assert.equal([...s.h.rooms.values()][0].drivers.length, 1, 'people get a chance to join first');
+    s.advance(9000);
+    s.h.pump();
+    const grid = (await d.wait('prepare')).drivers.filter((x) => x.id < 0);
+    assert.equal(grid.length, 3);
+    assert.ok(grid.every((x) => x.name.endsWith('(BOT)')));
+    d.send({ t: 'loaded' });
+    await d.wait('lights');
+    const room = [...s.h.rooms.values()][0], me = room.drivers.find((x) => x.id > 0), bots = room.drivers.filter((x) => x.bot);
+    s.advance(4800);
+    for (let i = 0; i < 1500 && bots.some((b) => !b.result && !b.retired); i++) { s.advance(100); me.race.tick += 10; s.h.pump(); }
+    assert.ok(bots.every((b) => b.result && b.result.ms > 30000 && b.result.ms < 200000), 'every bot finishes');
+    const board = await (await fetch(s.url + '/top', { method: 'POST', body: JSON.stringify({ t: 'board', track: 5, reverse: false, kind: 0 }) })).json();
+    assert.equal(board.total, 0);
+    d.ws.close();
+    for (let i = 0; i < 200 && s.h.rooms.size; i++) { s.advance(100); s.h.pump(); await new Promise((r) => setTimeout(r, 5)); }
+    assert.equal(s.h.rooms.size, 0, 'bots do not keep an empty race open');
+  } finally { await s.h.stop(); }
+});
+
+test('search engines get a title, a sitemap and a light page', async () => {
+  const s = await host();
+  const get = async (p) => { const r = await fetch(s.url + p); return [r.status, r.headers.get('content-type'), await r.text()]; };
+  try {
+    const home = (await get('/'))[2].slice(0, 2e6);
+    assert.match(home, /<title>Strada: Free 3D Racing Game Online<\/title><meta name="description"/);
+    assert.match(home, /<h1>Strada<\/h1>/);
+    assert.match((await get('/robots.txt'))[2], /Sitemap: https:\/\/.+\/sitemap\.xml/);
+    assert.match((await get('/sitemap.xml'))[2], /<loc>https:\/\/.+\/about<\/loc>/);
+    const about = await get('/about');
+    assert.equal(about[0], 200);
+    assert.ok(about[2].length < 1e5);
+    assert.equal((await get('/share.jpg'))[1], 'image/jpeg');
+  } finally { await s.h.stop(); }
+});
