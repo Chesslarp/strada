@@ -7,7 +7,7 @@ the copy beside it. Use Set username at the top of the home screen to add a
 name above your car. Select it again to edit it. You can use 2-14 characters.
 Use letters and numbers, with spaces, hyphens or underscores after the first.
 
-Garage > All cars lets you choose any of the 11 cars. The photo collection
+Garage > All cars lets you choose any of the 10 cars. The photo collection
 includes a Bentley Continental GT3, white and gunmetal Shelby GT500s, pink
 Volkswagen Beetle, Chevrolet Corvette C8 and C1, and the No. 3 Lotus Exige S.
 These are hand-built game models with race tunes and fictional performance.
