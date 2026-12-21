@@ -1,4 +1,4 @@
-/*! Midnight Current · shared physics helpers
+/*! Strada · shared physics helpers
  *  Fixed 100 Hz simulation timing and input bitmask codec.
  *  Loaded as a plain script in Play.html (window.MCPhysics) and required by Node tests.
  */

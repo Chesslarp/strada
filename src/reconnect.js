@@ -1,4 +1,4 @@
-/*! Midnight Current · reconnect policy and browser installer
+/*! Strada · reconnect policy and browser installer
  *  Small, side-effect-free backoff helper shared by the browser client and
  *  Node tests. It only decides when to retry; the browser installer wraps the
  *  existing online client and opens a fresh socket, it does not change the
@@ -64,13 +64,6 @@
     return delay;
   };
 
-  // Fast path for the browser's "online" event: retry immediately and start
-  // a fresh backoff budget without discarding the lifetime retry count.
-  ReconnectPolicy.prototype.skipWait = function () {
-    this.delay = 0;
-    return 0;
-  };
-
   // ------------------------------------------------------------ browser glue
   // Play.html is bundled and can contain the direct reconnect code already.
   // installOnline() is a fallback: it wraps the live online client when the
@@ -93,7 +86,6 @@
       internalConnect: false,
       timer: null,
       pendingRequeue: null,
-      leaving: false,
     };
 
     online.reconnectPolicy = policy;
@@ -105,7 +97,6 @@
 
     var origDrop = online.drop.bind(online);
     var origConnect = online.connect.bind(online);
-    var origStep = typeof online.step === "function" ? online.step.bind(online) : null;
 
     function clearTimer() {
       if (retry.timer != null) clearTimeout(retry.timer);
@@ -145,6 +136,8 @@
       if (delay == null) {
         retry.active = false;
         retry.want = false;
+        retry.pendingRequeue = null;
+        online.pendingRequeue = null;
         online.reconnecting = false;
         clearTimer();
         online.state = "offline";
@@ -238,38 +231,6 @@
       online.reconnectAttempts = 0;
       attemptConnect();
     };
-
-    // Keep input sends at a steady 4-tick cadence even when the frame time is
-    // long, and ask the journal for reliable resends when it supports them.
-    if (origStep) {
-      online.step = function (t, e) {
-        online.__mcFinishing = !!(t && t.finish);
-        try {
-          origStep(t, e);
-        } finally {
-          online.__mcFinishing = false;
-        }
-        if (online.batch && online.batch.length >= 4) {
-          online.batch.length = 0;
-          online.flushInputs(false);
-        }
-      };
-    }
-    if (typeof online.flushInputs === "function" && online.journal && typeof online.journal.pending === "function") {
-      online.flushInputs = function (all) {
-        var includeAll = all === true || online.__mcFinishing === true;
-        var chunks;
-        try {
-          chunks = online.journal.pending(40, includeAll ? undefined : { resendAfterTicks: 20 });
-        } catch (e) {
-          chunks = online.journal.pending(40);
-        }
-        for (var i = 0; i < chunks.length; i++) {
-          var c = chunks[i];
-          if (online.send({ t: "inputs", start: c.start, values: c.values })) online.journal.markSent(c.start, c.values.length);
-        }
-      };
-    }
 
     // Handle unexpected closes before Ge's onclose property handler runs.
     function handleClose(ws, event) {
@@ -375,7 +336,6 @@
 
     var wrapper = function (url, protocols) {
       var ws = protocols !== undefined ? new NativeWebSocket(url, protocols) : new NativeWebSocket(url);
-      ws.__mcReconnectWrapped = true;
       ws.addEventListener("message", function (event) {
         handleMessage(ws, event);
       });
@@ -403,7 +363,6 @@
       online.retryNow();
     });
     window.addEventListener("beforeunload", function () {
-      retry.leaving = true;
       cancelAuto();
     });
     return true;

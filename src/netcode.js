@@ -1,4 +1,4 @@
-/*! Midnight Current · netcode helpers
+/*! Strada · netcode helpers
  *  Remote pose interpolation, prediction error tracking, input resend journal,
  *  packet-loss / ping tracking. Works in the browser (window.MCNetcode) and Node.
  */
