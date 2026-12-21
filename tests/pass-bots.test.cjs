@@ -136,3 +136,28 @@ test('search engines get a title, a sitemap and a light page', async () => {
     assert.equal((await get('/share.jpg'))[1], 'image/jpeg');
   } finally { await s.h.stop(); }
 });
+
+test('upgrades and tune come along to the public queue, and bots match them', async () => {
+  const s = await host({ houseBots: true });
+  try {
+    const d = await driver(s.port, { car: 2, build: [15, 9, 3], tune: 2 });
+    d.send({ t: 'queue', track: 5, reverse: false, ...d.setup });
+    await d.wait('room');
+    s.advance(9000);
+    s.h.pump();
+    const grid = (await d.wait('prepare')).drivers, me = grid.find((x) => x.id > 0);
+    assert.deepEqual([me.build, me.tune], [[15, 9, 3], 2]);
+    assert.ok(grid.filter((x) => x.id < 0).every((x) => x.build.join() === '15,9,3' && x.car !== 2));
+    d.send({ t: 'loaded' });
+    await d.wait('lights');
+    const room = [...s.h.rooms.values()][0], mine = room.drivers.find((x) => x.id > 0);
+    assert.equal(mine.race.car.code, '15-9-3', 'the server simulates the upgraded car');
+    d.ws.close();
+    await Promise.all([['Bo', { build: [16, 0, 0] }], ['Cy', { build: [1, 1] }], ['Di', { build: 'max' }], ['Ed', { tune: 3 }]].map(([name, bad]) =>
+      assert.rejects(driver(s.port, { name, ...bad }), /no welcome/, JSON.stringify(bad))));
+    const old = await driver(s.port, { name: 'Fay' });
+    old.send({ t: 'queue', track: 1, reverse: false, ...old.setup });
+    assert.deepEqual((await old.wait('room')).drivers.find((x) => x.id > 0).build, [0, 0, 0], 'older pages still connect');
+    old.ws.close();
+  } finally { await s.h.stop(); }
+});

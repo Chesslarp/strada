@@ -69,8 +69,10 @@ ONLINE PLAY (PRIVATE SERVER)
    queue for the same route join one public queue. Two to six drivers start
    the race automatically when the queue has two or more drivers. Select Leave
    queue to stop waiting.
-5. Two to six drivers race one lap without contact. Everyone uses factory
-   parts. Drivers keep their car choice, color, wheels, finish and assists.
+5. Two to six drivers race one lap without contact. Drivers keep
+   their car, upgrades, tune, color, wheels, finish and assists. House bots
+   match your upgrade level. Cars and upgrades are saved in the browser, so
+   the server checks that they are valid but not that they were bought.
    Vehicles sharing your position are hidden until there is separation.
    Online results use host-simulated inputs. A retirement does not post a lap.
    The game retries a dropped connection by itself with growing waits.
@@ -80,6 +82,12 @@ ONLINE PLAY (PRIVATE SERVER)
    inside those 10 seconds and you continue the same race. After 10 seconds
    the car retires. If you drop while the race loads, the grid resets. After
    many failed tries the game stops and asks you to reconnect.
+
+CAR PRICES
+Vesper R9, Beetle and Corvette C1 are free. GT500 Carbon 800 CR, Exige S 1,200,
+Strada VX 1,800, Corvette C8 2,500, Continental GT3 3,500, SRT Tomahawk 5,000,
+Chiron 6,500. Pricier cars are faster. Saves from before cars had prices keep
+the car in use and every car that already had parts or looks.
 
 DEBUG PANEL AND TESTS
 Press F3 in the game, or add ?debug=1 to the address, to show a small
