@@ -19,8 +19,11 @@ Circuit races last two laps. Practice in Free Drive. Each career has six
 chapters of four events. The two careers open and advance independently.
 Garage > Upgrades has 15 tiers each for the engine, tires and ERS battery.
 Old saves automatically get back all credits spent on suspension.
-Street, Sport and Expert fields have three, four and five opponents in a
-sprint or circuit. They fit parts, use ERS and choose lines around traffic.
+Bots fit parts, use ERS and choose lines around traffic. In Custom Race,
+turn bots Off or On, choose 1 to 5 bots and set their skill to Street, Sport
+or Expert. Race Now uses the same bot settings and shows the bot count on
+the home menu. Career events and time trials use Career & solo difficulty
+in Settings > Driving.
 
 Use W or Up to accelerate, S or Down to brake, and A/D or Left/Right to steer.
 You can steer and brake together. Use Shift to deploy stored ERS.
@@ -56,7 +59,8 @@ ONLINE PLAY (PRIVATE SERVER)
        node Server.cjs
    With default settings only this computer can connect. Open the game at
    http://127.0.0.1:8787/ in Chrome. Leave the terminal open while racing.
-   To stop the server, focus that terminal and press Ctrl+C.
+   To stop the server, focus that terminal and press Ctrl+C. If port 8787 is
+   busy, Start Multiplayer.cmd tries the next free port and opens it for you.
 3. Open Multiplayer. Pick a 2-14 character driver name, then select Connect.
    Save name alone adds your tag to offline driving. Multiplayer is the race
    queue. To test two drivers on one PC, open the same address in two separate
@@ -69,29 +73,51 @@ ONLINE PLAY (PRIVATE SERVER)
    parts. Drivers keep their car choice, color, wheels, finish and assists.
    Vehicles sharing your position are hidden until there is separation.
    Online results use host-simulated inputs. A retirement does not post a lap.
-   A long connection loss may retire you. Reconnect and start another lap.
+   The game retries a dropped connection by itself with growing waits.
+   If you drop while waiting in the public queue, it joins that queue again
+   after reconnecting. If the connection drops during a running race, your
+   seat is held for 10 seconds and your car coasts with no input. Reconnect
+   inside those 10 seconds and you continue the same race. After 10 seconds
+   the car retires. If you drop while the race loads, the grid resets. After
+   many failed tries the game stops and asks you to reconnect.
 
 DEBUG PANEL AND TESTS
 Press F3 in the game, or add ?debug=1 to the address, to show a small
 panel. It shows FPS, frame time, physics time, render time, draw calls,
-ping, packet loss, prediction error and reconciliation count.
+ping, packet loss, prediction error and reconciliation count. After an
+automatic reconnect, the panel also shows the reconnect count. Draw calls
+show the average per frame and the peak of the last two seconds. In this
+way a short pass, such as the wet-road mirror reflection, does not hide
+the average.
 Run npm test in this folder to run the automated tests. They start a test
-server with a fake clock. They cover the shared modules, a full online
-race, lag, jitter and packet loss, fixed 100 Hz physics and collisions.
+server with a fake clock. They cover the shared modules, reconnect policy,
+late join, a full online race, lag, jitter and packet loss, fixed 100 Hz
+physics and collisions.
+Run npm run test:sync to drive a 9 second race in two real headless
+browsers. It checks prediction error, interpolation versus extrapolation,
+input resends, the F3 panel and the draw-call numbers. It needs Chrome or
+Edge and takes about 30 seconds. If either browser stays below 45 frames
+per second, the test tries one more race. If the frame rate stays low
+(for example because other programs are busy), it prints a note with the
+numbers and skips only the extrapolation and resend limits.
+Run npm run test:browser to check two real browsers, a late third browser,
+server restart and automatic reconnect. It needs Chrome or Edge and takes
+about one minute.
 
 STANDINGS AND NAMES
 Records has two tabs. My Records lists your own best times on this device.
-Leaderboard includes every driver who connects to the server. Sign in on the
-Leaderboard tab with a driver name and race server to load it. Each route has
-its own rankings. Choose the circuit and route direction, or select Find me
-on multi-page boards. The online dot shows current drivers. Names without a
-time appear below drivers with times in alphabetical order. The solo Beetle
-kit is ineligible for online play and personal records. Remove it or choose
-another car. Verified online race finishes post to these boards. A faster
-verified finish replaces your previous best. A slower finish leaves your best
-intact.
+Leaderboard shows the top 10 for each route and needs no connection. Open it
+from the home screen, the Records screen or after a race. Every finished solo
+race posts by itself when the game is opened from a server address. The
+server replays your recorded inputs and posts the time it measures, so edited
+times are refused. One lap, street sprints and two-lap races have separate
+boards, and so do forward and reverse. Online races count on the one-lap
+board. If the server cannot be reached, up to five runs wait on this device
+and post later. If you have no username, the game picks one such as Racer
+1234. Free Drive and the solo Beetle kit do not count. A slower finish leaves
+your best intact.
 Keep using the same browser profile, site address and server to retain your
-name. Disconnect, edit your name and reconnect to rename your driver. Results
+name. Edit your username on the home screen to rename your driver. Results
 stay with that driver. Clearing site data or using a fresh browser will lose
 your proof of ownership. No password reset or cross-device account sync.
 This server stores names, a private identifier digest and race results in
@@ -113,7 +139,8 @@ Run one persistent Node.js process. Clients should load the game from the
 same address that hosts the WebSocket service. The root path serves the game.
 /race uses WebSocket upgrades and /health returns the status. Set PORT for
 the port, MC_HOST for the bind address and MC_DATA_DIR for a local SQLite
-directory. Set DATABASE_URL to a Postgres connection string to keep scores in
+directory. Set MC_NO_BROWSER=1 to stop the Windows launcher from opening
+Chrome (useful for automated runs). Set DATABASE_URL to a Postgres connection string to keep scores in
 Postgres instead of a local file; the included package.json and Dockerfile
 install the pg library this needs. For a private HTTPS deployment, configure
 a reverse proxy to forward the Host header and upgrades on /race. Set
@@ -168,6 +195,14 @@ Render builds the included Dockerfile, which runs npm ci --omit=dev before
 it starts the server. Local play offline and on a trusted network still
 needs no npm install.
 
+SEE WHO IS PLAYING
+Add /players to your site address, such as
+https://strada.onrender.com/players. It shows how many people have the game
+open right now, how many are racing and how many are in multiplayer. It
+updates every 15 seconds. Hidden tabs do not count. Anyone who knows the
+address can open the page; it shows numbers only, no names. Close it when you
+are done, because an open page keeps the free Render server awake.
+
 CHECK THE DEPLOY
 Open the public address, select Multiplayer, enter a driver name and select
 Connect. If Connect fails or Render reports a failed health check, open the
@@ -178,7 +213,7 @@ again. The /health page returns 503 while the database is not reachable.
 
 Optional Docker commands, starting in this directory
     docker build -t strada .
-    docker run --rm --name strada -p 127.0.0.1:8787:8787 -v midnight-data:/data strada
+    docker run --rm --name strada -p 127.0.0.1:8787:8787 -v strada-data:/data strada
 This port mapping keeps the game on your computer. The named volume persists
 between restarts. To use an online database in Docker, add
 -e "DATABASE_URL=<your Neon connection string>" to the second command.
@@ -186,13 +221,15 @@ Keep the quotes; Neon strings often contain the & symbol.
 Avoid mounting an empty folder over /app.
 
 TROUBLESHOOTING
-If port 8787 is already busy, close the previous host before starting another.
-If you already have Strada running, just visit its existing address.
+If port 8787 is busy with this same game build, Start Multiplayer.cmd opens
+that running game. If an older copy or another program holds the port, the
+launcher starts this build on the next free port and opens it. You can also
+set PORT to choose a port yourself.
 Use matching game and server versions. Open Play.html directly for offline
 races. For remote hosts open the server address in the browser instead.
 If a new name is taken, use the browser that registered it or pick another.
-If the Leaderboard tab asks you to connect, select Connect again or check the
-race server address. To test the queue alone, open a second browser profile
+If the leaderboard is unreachable, check that the server is running. Your
+times are saved and post later. To test the queue alone, open a second browser profile
 and queue for the same circuit and direction.
 If 3D graphics fail to load, use a browser with WebGL 2 and hardware
 acceleration. Settings > Display controls weather, camera and graphics.

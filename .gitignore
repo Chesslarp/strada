@@ -1,0 +1,6 @@
+node_modules/
+race-data/
+_tmp/
+.env
+*.sqlite
+*.sqlite-*

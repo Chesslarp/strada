@@ -1,0 +1,8 @@
+*
+!Play.html
+!Server.cjs
+!src
+!src/**
+!Dockerfile
+!package.json
+!package-lock.json

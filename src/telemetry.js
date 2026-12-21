@@ -297,28 +297,6 @@
     return telemetry;
   }
 
-  // Pages expose the reconnect helper directly; load it here for standalone
-  // Play.html builds that only include physics, netcode and telemetry.
-  if (typeof window !== "undefined" && typeof document !== "undefined") {
-    var bootReconnect = function () {
-      if (window.MCReconnect && typeof window.MCReconnect.install === "function") window.MCReconnect.install();
-    };
-    if (window.MCReconnect) bootReconnect();
-    else if (!window.__mcReconnectLoading) {
-      window.__mcReconnectLoading = true;
-      var reconnectScript = document.createElement("script");
-      reconnectScript.src = "src/reconnect.js";
-      reconnectScript.onload = function () {
-        window.__mcReconnectLoading = false;
-        bootReconnect();
-      };
-      reconnectScript.onerror = function () {
-        window.__mcReconnectLoading = false;
-      };
-      (document.head || document.documentElement).appendChild(reconnectScript);
-    }
-  }
-
   return {
     Samples: Samples,
     Telemetry: Telemetry,
