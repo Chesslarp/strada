@@ -196,8 +196,10 @@ it starts the server. Local play offline and on a trusted network still
 needs no npm install.
 
 SELL THE STRADA PASS
-The pass is a one-time purchase that unlocks looks only: Chrome, Carbon and
-Chameleon paint plus Gold and Crimson wheels. It never makes a car faster.
+The pass is a one-time purchase that unlocks looks only: Chrome, Carbon,
+Chameleon, Galaxy and Magma paint plus Gold, Crimson, Neon and Rose gold
+wheels, on every car. It never makes a car faster. Finishes, wheels and tunes
+bought with credits belong only to the car they were bought for.
 Stripe takes the payment on its own page and pays you. The game never sees a
 card number. The pass stays hidden until both settings below are in place.
 1. Make an account at stripe.com. If you are under 18, a parent or guardian
@@ -218,6 +220,15 @@ it. Try the whole flow in Stripe's test mode first.
 Before you charge money, replace the real car names and badges (Bentley,
 Shelby, Bugatti, Corvette, Lotus, Volkswagen, Dodge SRT) or get permission.
 Using them in a paid product can bring a trademark complaint.
+
+FREE CODES FOR YOU AND FRIENDS
+A free code unlocks the Strada Pass and gives 1,000,000 CR. In Render, open
+your service > Environment and add FREE_CODES with one or more codes
+separated by commas. Each needs at least 8 characters; make them hard to
+guess. Players enter one under Settings > Save > Redeem a code. Anyone who
+has a code can use it or pass it on, so give each person their own. Remove a
+code from the list to turn off its pass; credits already given stay. Never
+put a code in GitHub, because this project is public.
 
 BOTS IN MULTIPLAYER
 If one person waits in the public queue for 8 seconds, Nova, Dash and Rook

@@ -34,8 +34,8 @@ async function driver(port, login) {
   await new Promise((r) => (ws.onopen = r));
   const send = (m) => ws.send(JSON.stringify(m));
   const wait = async (t) => { for (let i = 0; i < 600; i++) { const m = seen.find((x) => x.t === t); if (m) return m; await new Promise((r) => setTimeout(r, 5)); } throw new Error('no ' + t); };
-  const setup = { car: 0, color: '#ffffff', wheels: 4, finish: 5, assist: 2, driftStyle: 0 };
-  send({ t: 'login', v: PROTOCOL, lanes: true, name: 'Ada', ...setup, ...login });
+  const setup = { car: 0, color: '#ffffff', wheels: 4, finish: 5, assist: 2, driftStyle: 0, ...login };
+  send({ t: 'login', v: PROTOCOL, lanes: true, name: 'Ada', ...setup });
   await wait('welcome');
   return { ws, send, wait, setup };
 }
@@ -58,14 +58,40 @@ test('the pass is off until it is set up, and pass looks need it online', async 
   const on = await host({ passLink: LINK, stripeKey: 'rk_test', stripeApi: stripe.api });
   try {
     assert.deepEqual(await (await fetch(off.url + '/pass')).json(), { on: false, url: '' });
-    for (const [s, login, want] of [[off, {}, [0, 0]], [on, {}, [0, 0]], [on, { name: 'Bo', pass: 'cs_test_good00000001' }, [5, 4]]]) {
+    const cases = [
+      [off, {}, [0, 0]],
+      [on, {}, [0, 0]],
+      [on, { name: 'Bo', pass: 'cs_test_good00000001' }, [5, 4]],
+      [off, { name: 'Cy', finish: 9, wheels: 8 }, [9, 8]],
+      [off, { name: 'Di', finish: 11, wheels: 10 }, [0, 0]],
+    ];
+    for (const [i, [s, login, want]] of cases.entries()) {
       const d = await driver(s.port, login);
-      d.send({ t: 'queue', track: want[0] ? 1 : 0, reverse: false, ...d.setup });
+      d.send({ t: 'queue', track: i, reverse: false, ...d.setup });
       const me = (await d.wait('room')).drivers.find((x) => x.id > 0);
       assert.deepEqual([me.finish, me.wheels], want);
       d.ws.close();
     }
   } finally { await off.h.stop(); await on.h.stop(); await stripe.close(); }
+});
+
+test('gift codes unlock the pass without Stripe, and guessing is capped', async () => {
+  const s = await host({ passLink: '', stripeKey: '', freeCodes: 'friends-only-1, short' });
+  const check = async (code) => { const r = await fetch(s.url + '/pass', { method: 'POST', body: code }); return r.ok ? r.json() : r.status; };
+  try {
+    assert.deepEqual(await check('Friends-Only-1'), { ok: true, gift: true });
+    assert.equal((await check('short')).ok, false, 'codes that are easy to guess are ignored');
+    assert.doesNotMatch(await (await fetch(s.url + '/pass')).text(), /friends/i);
+    const d = await driver(s.port, { pass: 'friends-only-1' });
+    d.send({ t: 'queue', track: 0, reverse: false, ...d.setup });
+    assert.equal((await d.wait('room')).drivers.find((x) => x.id > 0).finish, 5);
+    d.ws.close();
+    let last;
+    for (let i = 0; i < 40; i++) last = await check('wrong-guess-' + i);
+    assert.equal(last, 503);
+    s.advance(61000);
+    assert.equal((await check('friends-only-1')).ok, true);
+  } finally { await s.h.stop(); }
 });
 
 test('three labelled bots join a lone driver, finish, and post nothing', async () => {
