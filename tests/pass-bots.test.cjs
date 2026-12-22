@@ -16,6 +16,7 @@ async function host(options = {}) {
 }
 async function fakeStripe() {
   const server = http.createServer((q, s) => {
+    if (q.url.includes('sessions?')) return s.end(JSON.stringify({ data: [{ id: 'cs_test_good00000001', client_reference_id: 'ref_' + 'a'.repeat(32), payment_status: 'paid' }, { id: 'cs_test_refund0000001', client_reference_id: 'ref_' + 'b'.repeat(32), payment_status: 'paid' }] }));
     const id = q.url.match(/sessions\/([^?]+)/)[1];
     assert.equal(q.headers.authorization, 'Bearer rk_test');
     s.statusCode = id.includes('down') ? 500 : id.includes('none') ? 404 : 200;
@@ -49,6 +50,17 @@ test('only a paid, unrefunded purchase of this pass unlocks it', async () => {
     assert.equal(await check('cs_test_good00000001'), true);
     for (const bad of ['cs_test_unpaid0000001', 'cs_test_other00000001', 'cs_test_refund0000001', 'cs_test_none000000001', '../../v1/customers', '']) assert.equal(await check(bad), false, bad);
     assert.equal(await check('cs_test_down000000001'), 503, 'an outage is not a refusal');
+  } finally { await s.h.stop(); await stripe.close(); }
+});
+
+test('a buyer who never came back is found by the id their browser kept', async () => {
+  const stripe = await fakeStripe();
+  const s = await host({ passLink: LINK, stripeKey: 'rk_test', stripeApi: stripe.api });
+  const claim = async (c) => (await fetch(s.url + '/pass', { method: 'POST', body: 'ref_' + c.repeat(32) })).json();
+  try {
+    assert.deepEqual(await claim('a'), { ok: true, code: 'cs_test_good00000001' });
+    assert.deepEqual(await claim('b'), { ok: false, code: '' }, 'refunded');
+    assert.deepEqual(await claim('c'), { ok: false, code: '' }, 'never paid');
   } finally { await s.h.stop(); await stripe.close(); }
 });
 

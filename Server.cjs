@@ -3659,9 +3659,20 @@ let passOk=async g=>{
  if(!L.ok&&L.status!==404&&L.status!==400)throw Error("Stripe answered "+L.status);
  let B=L.ok?await L.json():{},k=B.payment_intent?.latest_charge,ok=B.payment_status==="paid"&&B.payment_link?.url===passLink.split("?")[0]&&!k?.refunded&&!k?.disputed;
  passSeen.size>2e3&&passSeen.clear();passSeen.set(g,{ok,at:t()});return ok};
+// shortcut: only the 100 newest finished checkouts are searched; page through them once sales outgrow that.
+let passList={at:-1e12,data:[]};
+let passFind=async r=>{
+ if(!passOn)return"";
+ let M=t();if(M-passList.at>3e4){
+  if(M-passWindow>6e4&&(passWindow=M,passAsked=0),++passAsked>40)throw Error("Too many pass checks");
+  let L=await fetch(stripeApi+"/v1/checkout/sessions?status=complete&limit=100",{headers:{Authorization:"Bearer "+stripeKey},signal:AbortSignal.timeout(1e4)});
+  if(!L.ok)throw Error("Stripe answered "+L.status);
+  passList={at:M,data:(await L.json()).data}}
+ let s=passList.data.find(s=>s.client_reference_id===r&&s.payment_status==="paid");
+ return s&&await passOk(s.id)?s.id:""};
 let passApi=async(g,v)=>{let M=(L,B)=>v.writeHead(L,{"Content-Type":"application/json"}).end(JSON.stringify(B));
  if(g.method!=="POST")return M(200,{on:passOn,url:passOn?passLink:""});
- let L=(await bodyOf(g,300)||"").trim();try{return M(200,{ok:await passOk(L),gift:giftOk(L)})}catch(B){return a("Pass check failed",B.message),M(503,{error:"busy"})}};
+ let L=(await bodyOf(g,300)||"").trim();try{if(/^ref_[0-9a-f]{32}$/.test(L)){let code=await passFind(L);return M(200,{ok:!!code,code})}return M(200,{ok:await passOk(L),gift:giftOk(L)})}catch(B){return a("Pass check failed",B.message),M(503,{error:"busy"})}};
 // Who has the game open. Pages check in every 20 seconds; kept in memory only.
 let present=()=>{let g=t();for(let[v,M]of here)g-M.at>5e4&&here.delete(v);return{open:here.size,racing:[...here.values()].filter(v=>v.racing).length}};
 let bodyOf=async(g,v)=>{let M="";g.setEncoding("utf8");for await(let L of g)M.length<=v&&(M+=L);return M.length>v?null:M};
