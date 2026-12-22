@@ -258,6 +258,7 @@ test('tap drift enters progressively, holds, caps slip at speed and recovers', (
     assert.ok(limitHeld < limitStart * 0.85, 'rear grip limit drops while drifting');
     assert.ok(race.chain > 5, 'drift scoring is active: ' + race.chain);
     assert.ok(race.p.nitro > 0.1, 'drifting charges nitro: ' + race.p.nitro);
+    assert.ok(race.p.nitro < 0.3, 'a short drift does not refill the battery: ' + race.p.nitro);
     held[v0] = Math.abs(slipHeld);
     // Countersteer and release: slip recovers promptly.
     let recovery = -1;

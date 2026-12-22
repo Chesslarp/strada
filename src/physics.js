@@ -543,11 +543,11 @@ var DM=(()=>{let s=r=>{let t=r*r;return r+r*t*(-.16666666666666632+t*(.008333333
       race.longest = Math.max(race.longest || 0, race.chain);
       var reward = Math.round(race.chain * (1 + Math.min(race.link, 4) * 0.25) * 8);
       var quality = clamp01(race.driftQuality / Math.max(1, race.chain));
-      var charge = clamp(0.077 + race.chain * 0.0026 + quality * 0.044 + race.link * 0.018, 0.095, 0.28);
+      var charge = clamp(0.035 + race.chain * 0.0012 + quality * 0.02 + race.link * 0.008, 0.04, 0.13);
       var percent = Math.round(100 * (clamp01(p.nitro + charge) - p.nitro));
       race.bank = (race.bank || 0) + reward;
       p.nitro = clamp01(p.nitro + charge);
-      p.kick = 0.52 + quality * 0.33 + Math.min(0.48, race.chain * 0.008);
+      p.kick = 0.34 + quality * 0.2 + Math.min(0.26, race.chain * 0.0045);
       p.kickFull = p.kick;
       p.kickWait = 1.55;
       if (race.msg) race.msg("DRIFT  +" + reward, percent ? "Exit boost  \xB7  ERS +" + percent + "%" : "Exit boost  \xB7  ERS full", 1.65);
@@ -702,7 +702,7 @@ var DM=(()=>{let s=r=>{let t=r*r;return r+r*t*(-.16666666666666632+t*(.008333333
       race.streak = autoDrift ? 0.105 : 0.238;
       var quality = clamp01(1 - Math.abs(Math.abs(p.slip) - (autoDrift ? 0.418 : 0.22)) * (autoDrift ? 2.35 : 3.2));
       race.driftQuality += speed * dt * quality;
-      p.nitro = clamp01(p.nitro + dt * (autoDrift ? 0.135 + 0.157 * quality : 0.084));
+      p.nitro = clamp01(p.nitro + dt * (autoDrift ? 0.064 + 0.076 * quality : 0.042));
     } else if (race.chain > 0) {
       race.streak -= dt;
       if (race.streak <= 0 && (!handHeld || p.v < 10)) stopSlide(race, Math.abs(p.slip) < 0.115 && !handHeld && p.off !== 2);

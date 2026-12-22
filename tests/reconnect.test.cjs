@@ -129,6 +129,7 @@ function createHarness() {
     console,
     URL,
     location: { protocol: 'http:', origin: 'http://game.test' },
+    siteUrl: () => 'http://game.test',
     document: { activeElement: null },
     window: windowStub,
     WebSocket: FakeSocket,
