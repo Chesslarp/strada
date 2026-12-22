@@ -41,6 +41,14 @@ C switches camera. L toggles the line. Q changes quality. H cycles the HUD.
 F recovers a stuck car. R restarts a solo race. Esc pauses a solo race.
 The live race clock keeps running if you open the leave prompt.
 
+DAILY RACE AND PHOTO MODE
+The home screen has a Daily race: one route for everyone, new each day at
+midnight UTC. Your first finish of the day pays 400 CR extra, plus 100 more for
+each day in a row, up to 1,000 CR. Any car and any place counts.
+Pause a solo race and pick Photo mode to look around your car. Drag to turn,
+scroll to zoom, then Save picture. Phones open the share menu instead.
+Garage > Finish shows a finish on the car while you point at it.
+
 SAVES
 Progress belongs to the browser and address where you play. Use Settings >
 Save to export before changing browsers, filenames or addresses. Import that
