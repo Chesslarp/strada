@@ -83,15 +83,25 @@ ONLINE PLAY (PRIVATE SERVER)
    many failed tries the game stops and asks you to reconnect.
 
 CAR PRICES
-You start with the Beetle and buy cars from slowest to fastest. Each one goes
-on sale once you own the one before it:
-  Corvette C1 500 CR, GT500 Carbon 800, Exige S 1,100, KTM RC 8C 1,400,
-  Vesper R9 1,700, Corvette C8 2,000, Continental GT3 2,400, Strada VX 2,800,
-  Aston Martin Victor 3,200, Lamborghini Veneno 3,700, Chiron 4,200,
-  Aston Martin Valkyrie 4,800, SRT Tomahawk 5,400, Red Bull RB18 6,000.
-The garage shows each car's real top speed. In races the gaps are much
-smaller: about 0.35 seconds a lap from one car to the next, 7% from first to
-last. Older saves keep the R9, the C1, the car in use and every car they own.
+You start with the Beetle and buy cars in order of real top speed. Each one
+goes on sale once you own the one before it:
+  Corvette C1 500 CR, GT500 Carbon 800, KTM RC 8C 1,100, Exige S 1,400,
+  Continental GT3 1,700, Vesper R9 2,000, Corvette C8 2,400,
+  Aston Martin Victor 2,800, Strada VX 3,200, Aston Martin Valkyrie 3,700,
+  Lamborghini Veneno 4,200, Red Bull RB18 4,800, SRT Tomahawk 5,400,
+  Bugatti Chiron 6,000.
+The garage and the speedometer show each car's real speed. On the road the
+gaps are much smaller so races stay close: about 0.4 seconds a lap from one car
+to the next, 8% from first to last. The Continental GT3 and Victor figures are
+estimates, and the R9 and VX are made-up cars. The RB18 has the most grip and
+never drifts. Older saves keep the R9, the C1, the car in use and every car
+they own.
+
+UPGRADES, WRAPS AND YOUR DRIVER
+Garage > Upgrades > Max upgrades buys every tier you can afford, cheapest
+first, after showing the total. A finish now covers the whole car, wings and
+carbon parts included. Garage > Driver sets the suit, helmet, stripe and visor
+colors, seen on the RB18 and the KTM, online too.
 
 TEST TRACKS
 Custom Race > Test tracks has the Speed Strip (long straights for top speed;

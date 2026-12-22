@@ -463,3 +463,18 @@ test('frame-rate patterns run the same 100 Hz handling', () => {
     assert.ok(clock.acc >= 0 && clock.acc < STEP, `${fps} FPS: remainder stays under one step`);
   }
 });
+
+test('a car marked noDrift never slides in either drift style, and keeps its cornering grip', () => {
+  for (const driftStyle of [0, 1]) {
+    const slip = {};
+    for (const noDrift of [false, true]) {
+      const race = makeRace({ v0: 45, driftStyle, car: { noDrift } });
+      let most = 0;
+      for (let i = 0; i < 250; i++) { race.step({ ...IDLE, steer: 0.8, gas: 1, hand: i > 20 }); most = Math.max(most, Math.abs(race.p.slip)); }
+      assertFiniteState(race, 'noDrift ' + noDrift);
+      slip[noDrift] = most;
+      if (noDrift) { assert.equal(race.drift, 0); assert.equal(race.slide.active, false); assert.ok(race.p.handPressure < 1e-6); }
+    }
+    assert.ok(slip.true < slip.false * 0.6, `style ${driftStyle}: ${slip.true} against ${slip.false}`);
+  }
+});

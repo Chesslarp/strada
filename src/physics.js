@@ -571,9 +571,9 @@ var DM=(()=>{let s=r=>{let t=r*r;return r+r*t*(-.16666666666666632+t*(.008333333
     var map = race.map, p = race.p, car = race.car, tune = race.tune, A = TUNING;
     race.motion.project(map);
     var speed = Math.abs(p.v), autoDrift = race.set.driftStyle !== 1, slide = race.slide;
-    if (autoDrift) slide.input(p, input, dt);
+    if (autoDrift && !car.noDrift) slide.input(p, input, dt);
     else if (slide.live || slide.held || slide.burst) slide.reset();
-    var handHeld = autoDrift ? slide.active : !!input.hand && speed > 5 && p.v > 0;
+    var handHeld = !car.noDrift && (autoDrift ? slide.active : !!input.hand && speed > 5 && p.v > 0);
     var handTarget = autoDrift ? 0.165 + (1 - slide.ramp) * 0.255 : (map.id === 1 ? 0.758 : 0.94) * (1 - A.driftHandHighSpeed * clamp01((speed - 55) / 35));
     p.handPressure = damp(p.handPressure || 0, handHeld ? handTarget : 0, handHeld ? A.handIn : autoDrift ? 13 : A.handOut, dt);
     var pedal = p.pedal = damp(p.pedal || 0, input.brake || 0, input.brake ? A.brakeIn : A.brakeOut, dt);
@@ -694,7 +694,7 @@ var DM=(()=>{let s=r=>{let t=r*r;return r+r*t*(-.16666666666666632+t*(.008333333
     p.wheelAngle = handSlide ? clamp(wheelAngle, -0.524, 0.524) : wheelAngle;
     race.motion.steer(map, car, p.wheelAngle, grip, p.handPressure, dt, slide);
     var driftDir = -Math.sign(p.slip);
-    if ((!autoDrift || slide.live) && Math.abs(p.slip) > 0.085 && Math.abs(p.tireRear) > 0.079 && p.v > 10 && !p.bump && p.off !== 2 && Math.abs(p.slip) < 0.72) {
+    if (!car.noDrift && (!autoDrift || slide.live) && Math.abs(p.slip) > 0.085 && Math.abs(p.tireRear) > 0.079 && p.v > 10 && !p.bump && p.off !== 2 && Math.abs(p.slip) < 0.72) {
       if (race.side && race.side !== driftDir && race.chain > 5) race.link++;
       race.side = driftDir;
       race.drift += speed * dt;
