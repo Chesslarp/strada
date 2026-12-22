@@ -7,9 +7,8 @@ the copy beside it. Use Set username at the top of the home screen to add a
 name above your car. Select it again to edit it. You can use 2-14 characters.
 Use letters and numbers, with spaces, hyphens or underscores after the first.
 
-Garage > All cars lets you choose any of the 10 cars. The photo collection
-includes a Bentley Continental GT3, white and gunmetal Shelby GT500s, pink
-Volkswagen Beetle, Chevrolet Corvette C8 and C1, and the No. 3 Lotus Exige S.
+Garage > All cars shows all 14 cars and the KTM RC 8C motorcycle, slowest
+first. You start with the Volkswagen Beetle and unlock the rest in order.
 These are hand-built game models with race tunes and fictional performance.
 
 Race Now launches a sprint. Custom Race offers eight Grand Prix circuits and
@@ -84,10 +83,20 @@ ONLINE PLAY (PRIVATE SERVER)
    many failed tries the game stops and asks you to reconnect.
 
 CAR PRICES
-Vesper R9, Beetle and Corvette C1 are free. GT500 Carbon 800 CR, Exige S 1,200,
-Strada VX 1,800, Corvette C8 2,500, Continental GT3 3,500, SRT Tomahawk 5,000,
-Chiron 6,500. Pricier cars are faster. Saves from before cars had prices keep
-the car in use and every car that already had parts or looks.
+You start with the Beetle and buy cars from slowest to fastest. Each one goes
+on sale once you own the one before it:
+  Corvette C1 500 CR, GT500 Carbon 800, Exige S 1,100, KTM RC 8C 1,400,
+  Vesper R9 1,700, Corvette C8 2,000, Continental GT3 2,400, Strada VX 2,800,
+  Aston Martin Victor 3,200, Lamborghini Veneno 3,700, Chiron 4,200,
+  Aston Martin Valkyrie 4,800, SRT Tomahawk 5,400, Red Bull RB18 6,000.
+The garage shows each car's real top speed. In races the gaps are much
+smaller: about 0.35 seconds a lap from one car to the next, 7% from first to
+last. Older saves keep the R9, the C1, the car in use and every car they own.
+
+TEST TRACKS
+Custom Race > Test tracks has the Speed Strip (long straights for top speed;
+the time trial covers 3,000 m) and the Figure 8 (cornering). They have Free
+Drive and Time Trial only, with no traffic, online races or leaderboard.
 
 DEBUG PANEL AND TESTS
 Press F3 in the game, or add ?debug=1 to the address, to show a small
