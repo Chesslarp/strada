@@ -1,4 +1,4 @@
-// Strada Pass checks, house bots, and the pages search engines read.
+// Slickvane Pass checks, house bots, and the pages search engines read.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
@@ -138,9 +138,9 @@ test('search engines get a title, a sitemap and a light page', async () => {
   const get = async (p) => { const r = await fetch(s.url + p); return [r.status, r.headers.get('content-type'), await r.text()]; };
   try {
     const home = (await get('/'))[2].slice(0, 2e6);
-    assert.match(home, /<title>Strada: Free Online Car Racing Game in 3D<\/title>/);
+    assert.match(home, /<title>Slickvane: Free Online Car Racing Game in 3D<\/title>/);
     assert.match(home, /<meta name="description" content="[^"]{50,}"/);
-    assert.match(home, /<h1>Strada<\/h1>/);
+    assert.match(home, /<h1>Slickvane<\/h1>/);
     assert.match((await get('/robots.txt'))[2], /Sitemap: https:\/\/.+\/sitemap\.xml/);
     assert.match((await get('/sitemap.xml'))[2], /<loc>https:\/\/.+\/about<\/loc>/);
     const about = await get('/about');

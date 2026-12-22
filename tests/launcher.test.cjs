@@ -119,7 +119,7 @@ test('--open reuses the running server when it is this same build', { skip: !WIN
     if (!result) await stopServer(second);
     assert.ok(result, 'the second launcher exits');
     assert.equal(result.code, 0, 'the second launcher reports success: ' + second.output);
-    assert.match(second.output, /Opening the running Strada game in Chrome\./);
+    assert.match(second.output, /Opening the running Slickvane game in Chrome\./);
     assert.equal(first.exitCode, null, 'the first server keeps running');
     assert.ok(await health(port), 'the first server still answers');
   } finally {

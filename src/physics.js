@@ -1,4 +1,4 @@
-/*! Strada · shared physics helpers and vehicle model
+/*! Slickvane · shared physics helpers and vehicle model
  *  Fixed 100 Hz simulation timing, input bitmask codec and the vehicle
  *  handling model. Loaded as a plain script in Play.html (window.MCPhysics),
  *  served to browser clients, and required by Server.cjs and Node tests.

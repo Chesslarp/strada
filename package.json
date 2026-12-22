@@ -2,7 +2,7 @@
   "name": "strada",
   "version": "1.0.0",
   "private": true,
-  "description": "Strada racing game and multiplayer server",
+  "description": "Slickvane racing game and multiplayer server",
   "main": "Server.cjs",
   "scripts": {
     "start": "node Server.cjs",

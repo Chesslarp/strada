@@ -1,4 +1,4 @@
-/*! Strada · shared rendering policy
+/*! Slickvane · shared rendering policy
  *  Render cadence helpers used by the game client and the tests.
  *  Loaded as a plain script in Play.html (window.MCRender) and required by Node tests.
  */

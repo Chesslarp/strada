@@ -1,4 +1,4 @@
-STRADA
+SLICKVANE
 Created by Beck Hanson
 
 PLAY OFFLINE
@@ -95,7 +95,7 @@ You start with the Beetle and buy cars in order of real top speed. Each one
 goes on sale once you own the one before it:
   Corvette C1 500 CR, GT500 Carbon 800, KTM RC 8C 1,100, Exige S 1,400,
   Continental GT3 1,700, Vesper R9 2,000, Corvette C8 2,400,
-  Aston Martin Victor 2,800, Strada VX 3,200, Aston Martin Valkyrie 3,700,
+  Aston Martin Victor 2,800, Slickvane VX 3,200, Aston Martin Valkyrie 3,700,
   Lamborghini Veneno 4,200, Red Bull RB18 4,800, SRT Tomahawk 5,400,
   Bugatti Chiron 6,000.
 The garage and the speedometer show each car's real speed. On the road the
@@ -230,7 +230,7 @@ Render builds the included Dockerfile, which runs npm ci --omit=dev before
 it starts the server. Local play offline and on a trusted network still
 needs no npm install.
 
-SELL THE STRADA PASS
+SELL THE SLICKVANE PASS
 The pass is a one-time purchase that unlocks looks only: Chrome, Carbon,
 Chameleon, Galaxy and Magma paint plus Gold, Crimson, Neon and Rose gold
 wheels, on every car. It never makes a car faster. Finishes, wheels and tunes
@@ -239,7 +239,7 @@ Stripe takes the payment on its own page and pays you. The game never sees a
 card number. The pass stays hidden until both settings below are in place.
 1. Make an account at stripe.com. If you are under 18, a parent or guardian
    has to be the account owner before Stripe can pay you.
-2. In Stripe, create a Payment Link for a one-time product named Strada Pass
+2. In Stripe, create a Payment Link for a one-time product named Slickvane Pass
    and choose your price. Under After the payment, choose to redirect to your
    website and enter this address, keeping the last part exactly:
        https://strada-9rr8.onrender.com/?pass={CHECKOUT_SESSION_ID}
@@ -257,7 +257,7 @@ Shelby, Bugatti, Corvette, Lotus, Volkswagen, Dodge SRT) or get permission.
 Using them in a paid product can bring a trademark complaint.
 
 FREE CODES FOR YOU AND FRIENDS
-A free code unlocks the Strada Pass and gives 1,000,000 CR. In Render, open
+A free code unlocks the Slickvane Pass and gives 1,000,000 CR. In Render, open
 your service > Environment and add FREE_CODES with one or more codes
 separated by commas. Each needs at least 8 characters; make them hard to
 guess. Players enter one under Settings > Save > Redeem a code. Anyone who

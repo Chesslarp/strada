@@ -34,7 +34,7 @@ node.exe Server.cjs --lan --open
 
 if errorlevel 1 (
  echo.
- echo If Strada is already running, open http://127.0.0.1:8787/ in Chrome.
+ echo If Slickvane is already running, open http://127.0.0.1:8787/ in Chrome.
  echo Check the message above if the game will not open.
  pause
 )

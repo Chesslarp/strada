@@ -1,4 +1,4 @@
-/*! Strada · telemetry and debug dashboard
+/*! Slickvane · telemetry and debug dashboard
  *  Measures frame time, FPS, physics and render cost, draw calls, ping, jitter,
  *  packet loss and prediction error. Press F3 (or add ?debug=1) for the overlay.
  */
