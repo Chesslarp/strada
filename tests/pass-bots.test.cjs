@@ -142,6 +142,9 @@ test('search engines get a title, a sitemap and a light page', async () => {
     assert.match(home, /<meta name="description" content="[^"]{50,}"/);
     assert.match(home, /<h1>Slickvane<\/h1>/);
     assert.match((await get('/robots.txt'))[2], /Sitemap: https:\/\/.+\/sitemap\.xml/);
+    const llms = await get('/llms.txt');
+    assert.equal(llms[0], 200);
+    assert.match(llms[2], /^# Slickvane\r?\n/);
     assert.match((await get('/sitemap.xml'))[2], /<loc>https:\/\/.+\/about<\/loc>/);
     const about = await get('/about');
     assert.equal(about[0], 200);

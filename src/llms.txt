@@ -1,0 +1,17 @@
+# Slickvane
+
+> Slickvane is a free 3D car racing game by Beck Hanson. It runs in the browser, with no download and no account. It has 16 tracks, 14 cars and a motorcycle, online multiplayer, drifting, a 48-event career and a top 10 leaderboard for each track.
+
+- Price: free to play
+- Platform: any browser with WebGL 2, such as Chrome or Edge. Best on a computer. Gamepads and touchscreens work too.
+- Players: 1, or online against others. Clearly marked bots fill the grid when nobody is around.
+- Modes: career, multiplayer, time trial, checkpoint rush, free drive and a new daily route every day
+- Tracks: Manhattan, Selkirk Mountains, Brooklyn, Big Sur, Tokyo, Switzerland, Marseille and Utah. Each place has 2 courses, and each course can be driven in reverse.
+- Cars: upgrade the engine, tires and battery, and paint any car any color. Cars are bought with credits earned by racing.
+- Controls: W and S or Up and Down to drive and brake, A and D or Left and Right to steer, Space to drift, Shift to boost, C for the camera
+
+## Play
+
+- [Play Slickvane in the browser](https://strada-9rr8.onrender.com/): the full game
+- [About Slickvane](https://strada-9rr8.onrender.com/about): features, tracks and controls
+- [Slickvane on Roblox](https://www.roblox.com/games/87784286660706/Slickvane): a separate version for Roblox, for ages 16 and up. Optional items cost Robux.
