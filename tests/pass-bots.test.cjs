@@ -141,6 +141,8 @@ test('search engines get a title, a sitemap and a light page', async () => {
     assert.match(home, /<title>Slickvane: Free Online Car Racing Game in 3D<\/title>/);
     assert.match(home, /<meta name="description" content="[^"]{50,}"/);
     assert.match(home, /<h1>Slickvane<\/h1>/);
+    const facts = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(home)[1]);
+    assert.equal(facts.sameAs.length, 3);
     assert.match((await get('/robots.txt'))[2], /Sitemap: https:\/\/.+\/sitemap\.xml/);
     const llms = await get('/llms.txt');
     assert.equal(llms[0], 200);
